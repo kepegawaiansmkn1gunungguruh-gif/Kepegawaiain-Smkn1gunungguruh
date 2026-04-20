@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Teacher entity validation
+    function isValidTeacher(data) {
+      return data.keys().hasAll(['nik', 'nip', 'nama', 'tipePegawai', 'bebanMengajar', 'createdAt', 'authorId']) &&
+             data.keys().size() == 7 &&
+             data.nik is string && data.nik.size() <= 20 &&
+             data.nip is string && data.nip.size() <= 30 &&
+             data.nama is string && data.nama.size() <= 200 &&
+             data.tipePegawai in ['PNS', 'PPPK', 'Non-ASN'] &&
+             data.bebanMengajar is number && data.bebanMengajar >= 0 &&
+             data.createdAt == request.time &&
+             data.authorId == request.auth.uid;
+    }
+
+    // Staff entity validation
+    function isValidStaff(data) {
+      return data.keys().hasAll(['nik', 'nip', 'nama', 'jabatan', 'statusKepegawaian', 'createdAt', 'authorId']) &&
+             data.keys().size() == 7 &&
+             data.nik is string && data.nik.size() <= 20 &&
+             data.nip is string && data.nip.size() <= 30 &&
+             data.nama is string && data.nama.size() <= 200 &&
+             data.jabatan in ['TAS', 'Laboran', 'Pustakawan', 'Penjaga', 'Kebersihan'] &&
+             data.statusKepegawaian in ['PNS', 'PPPK', 'Honorer'] &&
+             data.createdAt == request.time &&
+             data.authorId == request.auth.uid;
+    }
+
+    match /teachers/{teacherId} {
+      allow list: if isSignedIn();
+      allow get: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(teacherId) && isValidTeacher(incoming());
+      allow update: if false;
+      allow delete: if isSignedIn() && existing().authorId == request.auth.uid;
+    }
+
+    match /staff/{staffId} {
+      allow list: if isSignedIn();
+      allow get: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(staffId) && isValidStaff(incoming());
+      allow update: if false;
+      allow delete: if isSignedIn() && existing().authorId == request.auth.uid;
+    }
+  }
+}

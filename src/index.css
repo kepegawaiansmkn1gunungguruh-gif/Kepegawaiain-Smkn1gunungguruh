@@ -1,0 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --color-bg-deep: #0f172a;
+  --color-bg-surface: #1e293b;
+  --color-bg-sidebar: #0f172a;
+  --color-accent: #6366f1;
+  --color-text-main: #f1f5f9;
+  --color-text-dim: #94a3b8;
+  
+  --color-border-sleek: #334155;
+}
+
+@layer base {
+  body {
+    @apply antialiased bg-bg-deep text-text-main font-sans;
+  }
+}
+
+.sleek-card {
+  @apply bg-white/5 border border-white/10 rounded-xl transition-all duration-300;
+}
+
+.sleek-card:hover {
+  @apply bg-white/10 border-white/20;
+}
+
+.sleek-border {
+  @apply border-border-sleek;
+}
+
+.glass-morphism {
+  @apply bg-white/5 backdrop-blur-md border border-white/10;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-bg-deep;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-border-sleek rounded-full border-2 border-bg-deep;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-text-dim/30;
+}

@@ -1,0 +1,44 @@
+{
+  "entities": {
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Data Guru SMKN 1 Gunungguruh",
+      "type": "object",
+      "properties": {
+        "nik": { "type": "string", "description": "Nomor Induk Kependudukan" },
+        "nip": { "type": "string", "description": "Nomor Induk Pegawai" },
+        "nama": { "type": "string", "description": "Nama Lengkap" },
+        "tipePegawai": { "type": "string", "enum": ["PNS", "PPPK", "Non-ASN"] },
+        "bebanMengajar": { "type": "number", "description": "Beban mengajar dalam jam" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "authorId": { "type": "string", "description": "UID of the operator who added this" }
+      },
+      "required": ["nik", "nama", "tipePegawai", "bebanMengajar", "createdAt", "authorId"]
+    },
+    "Staff": {
+      "title": "Staff",
+      "description": "Data Tenaga Kependidikan SMKN 1 Gunungguruh",
+      "type": "object",
+      "properties": {
+        "nik": { "type": "string" },
+        "nip": { "type": "string" },
+        "nama": { "type": "string" },
+        "jabatan": { "type": "string", "enum": ["TAS", "Laboran", "Pustakawan", "Penjaga", "Kebersihan"] },
+        "statusKepegawaian": { "type": "string", "enum": ["PNS", "PPPK", "Honorer"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "authorId": { "type": "string" }
+      },
+      "required": ["nik", "nama", "jabatan", "statusKepegawaian", "createdAt", "authorId"]
+    }
+  },
+  "firestore": {
+    "/teachers/{teacherId}": {
+      "schema": "Teacher",
+      "description": "Collection of teachers in the school"
+    },
+    "/staff/{staffId}": {
+      "schema": "Staff",
+      "description": "Collection of education staff in the school"
+    }
+  }
+}
